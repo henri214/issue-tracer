@@ -2,63 +2,63 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Tag;
+use App\Models\Issue;
+use App\Http\Requests\StoreTagRequest;
 
 class TagController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $tags = Tag::paginate(10);
+
+        return view('tags.index', compact('tags'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('tags.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreTagRequest $request)
     {
-        //
+        Tag::create($request->validated());
+
+        return redirect()
+            ->route('tags.index');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function attach(Issue $issue)
     {
-        //
+        request()->validate([
+            'tag_id' => ['required', 'exists:tags,id']
+        ]);
+
+        $issue->tags()->syncWithoutDetaching(
+            request('tag_id')
+        );
+
+        return response()->json([
+            'message' => 'Tag attached'
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+    public function detach(
+        Issue $issue,
+        Tag $tag
+    ) {
+        $issue->tags()->detach($tag->id);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
+        return response()->json([
+            'message' => 'Tag detached'
+        ]);
     }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Tag $tag)
     {
-        //
+        $tag->delete();
+
+        return redirect()
+            ->route('tags.index')
+            ->with('success', 'Tag deleted.');
     }
 }

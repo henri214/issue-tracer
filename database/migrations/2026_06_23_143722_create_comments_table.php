@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('issue_id')->constrained()->onDelete('cascade');
             $table->text('body');
-            $table->string('author')->nullable();
+            $table->string('author_name')->nullable();
             $table->timestamps();
         });
     }
